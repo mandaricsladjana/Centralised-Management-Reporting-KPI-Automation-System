@@ -528,6 +528,7 @@ table 'KPI Targets'
 			RETURN
 			    IF ( _hasData, "<div style='display:flex;flex-wrap:wrap;gap:10px;font-family:Segoe UI,Arial,sans-serif;'>" & _tiles & "</div>", "<div style='font-family:Segoe UI,Arial,sans-serif;padding:26px 12px;text-align:center;font-size:13px;color:#6B7280;background:#FFFFFF;border:1px dashed #D1D5DB;border-radius:8px'>No data for the selected period and filters</div>" )
 		displayFolder: Visuals
+		lineageTag: d15a09e7-4ee7-4243-ba5c-ac32df9cf3f1
 
 	column 'KPI Code'
 		dataType: string

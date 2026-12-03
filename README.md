@@ -30,6 +30,7 @@ The full design is in [documentation/01_project_blueprint.md](documentation/01_p
 | [05 ETL pipeline](documentation/05_etl_pipeline.md) | How to run the load, flow, modules, validation rules, data-quality checks |
 | [06 Power BI model](documentation/06_powerbi_model.md) | Tables, relationships, measures, DAX = SQL reconciliation |
 | [07 KPI cards HTML visual](documentation/07_kpi_cards_html_visual.md) | Executive KPI cards as an HTML Content visual: design, files, parity tests, limitations |
+| [08 Scrap, rework and COPQ audit](documentation/08_scrap_rework_copq_audit.md) | Audit of the scrap and rework page, KPI definitions, proposed 4-page structure, risks (proposal) |
 
 ## Repository structure
 

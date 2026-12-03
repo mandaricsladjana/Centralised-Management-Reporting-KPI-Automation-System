@@ -39,7 +39,7 @@ Filter and date context are those of the old cards. The Month slicer (`Calendar[
 | `powerbi/tools/run_dax.ps1` | new | Runs a DAX query against the open Desktop model (read-only) |
 | `…SemanticModel/definition/tables/KPI Targets.tmdl` | changed | **Added** measure `KPI Cards HTML` (display folder *Visuals*). No existing measure changed or deleted |
 | `…Report/definition/report.json` | changed (by Desktop) | `publicCustomVisuals: ["htmlContent443BE3AD55E043BF878BED274D3A6865"]`, added when the visual was imported from AppSource |
-| `…Report/definition/pages/42495797f8cfdbe6f8f6/` (Executive) | changed | 18 card visuals replaced by one HTML Content visual (x 16, y 142, 1248 × 184, transparent container) |
+| `…Report/definition/pages/42495797f8cfdbe6f8f6/` (Executive) | changed | 18 card visuals replaced by one HTML Content visual (x 16, y 142, 1248 × 144, transparent container) |
 | `…Report/definition/pages/684528898be818a5d745/` | new | **Hidden backup page** "KPI cards (original, hidden)" with the 18 original cards, unchanged |
 | `powerbi/tools/build_report.mjs` | changed | Executive page uses the HTML visual, backup page added, new `--pages` option rewrites only named pages |
 
@@ -60,7 +60,7 @@ No relationship, table, column or existing measure was changed. Only the Executi
 3. Format pane:
    - turn off *Title*, *Background* and *Border* (the HTML draws its own tiles);
    - set *Padding* to 0;
-   - size about 1248 × 184 px for six tiles in one row. Narrower containers wrap the tiles automatically (preview: 620 px gives 3 + 3).
+   - size about 1248 × 144 px for six tiles in one row. Narrower containers wrap the tiles automatically (preview: 620 px gives 3 + 3).
 
 **Switch back to the native cards:** copy the 18 cards from the hidden page "KPI cards (original, hidden)" to the Executive page and delete the HTML visual. Alternatively, restore the page from Git (commit `3cb561e`).
 
@@ -82,7 +82,7 @@ No relationship, table, column or existing measure was changed. Only the Executi
 
 **Rendered checks:**
 - The preview was checked in a browser: layout, colours, the target tick, and wrapping at 620 px.
-- The test in Power BI Desktop (slicer clicks, screenshot) is recorded in the change log of the PR.
+- **Power BI Desktop, 2026-11-15:** the visual renders on the Executive page (screenshot, Month 2026-10, Vehicle program multi-select). The values match the scorecard matrix total row (FTY 97.29 %, defect 2.77 %, scrap 0.70 %, rework 1.59 %, COPQ 1.45 %, overdue 8Ds 1). The tiles render about 133 px high, so the container was reduced from 184 to 144 px.
 
 ## 6. Limitations
 

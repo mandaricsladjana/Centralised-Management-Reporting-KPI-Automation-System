@@ -497,6 +497,27 @@ cultureInfo en-US
 			          }
 			        }
 			      ]
+			    },
+			    "kpi_targets.core_kpis_on_target": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "KPI Targets",
+			          "ConceptualProperty": "Core KPIs On Target"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Core KPIs on target": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
 			    }
 			  }
 			}

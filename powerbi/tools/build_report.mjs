@@ -152,13 +152,33 @@ const table = ({ columns, title, alt, sortBy, desc = true, filters }) => ({
   objects: { columnHeaders: [{ properties: { columnAdjustment: str("growToFit"), autoSizeColumnWidth: bool(true) } }] },
 });
 
+// Slicer options that are not real choices: the dimensions' "Unknown" / "Not applicable" members
+// (keys -1/-2, D-ETL) and the "(Blank)" row Power BI adds for fact keys without a dimension row.
+// The slicer's own visual-level filter hides them from the list only: with "All" (nothing selected)
+// every fact row still counts, so totals are unchanged. Numeric columns (Year) only drop the blank.
+const NOT_A_CHOICE = ["Unknown", "Not applicable"];
+const hideNonChoices = (col) => ({
+  field: fieldExpr(col),
+  type: "Categorical",
+  filter: {
+    Version: 2,
+    From: [{ Name: "s", Entity: col.table, Type: 0 }],
+    Where: [{ Condition: { Not: { Expression: { In: {
+      Expressions: [{ Column: { Expression: { SourceRef: { Source: "s" } }, Property: col.name } }],
+      Values: [...(col.numeric ? [] : NOT_A_CHOICE.map((v) => [{ Literal: { Value: `'${v}'` } }])), [{ Literal: { Value: "null" } }]],
+    } } } } }],
+  },
+});
+// Multi-select slicers get a "Select all" entry. Single-select slicers (Month on the Executive page
+// and its hidden backup) cannot have one: the KPI tiles compare one month with the previous month.
 const slicer = (col, label, { selected, single = false } = {}) => ({
   type: "slicer",
+  filters: [hideNonChoices(col)],
   query: { queryState: roles({ Values: [col] }) },
   objects: {
     data: [{ properties: { mode: str("Dropdown") } }],
     header: [{ properties: { show: bool(true), text: str(label) } }],
-    ...(single ? { selection: [{ properties: { singleSelect: bool(true) } }] } : {}),
+    selection: [{ properties: single ? { singleSelect: bool(true) } : { selectAllCheckboxEnabled: bool(true) } }],
     ...(selected ? { general: [{ properties: { filter: { filter: {
       Version: 2,
       From: [{ Name: "s", Entity: col.table, Type: 0 }],
@@ -197,7 +217,7 @@ const T = { cal: "Calendar", line: "Production Line", part: "Part", defect: "Def
   shift: "Shift", ins: "Inspections", nc: "Nonconformities", scrap: "Scrap", rw: "Rework", prod: "Production",
   e8d: "8D Reports", act: "8D Actions", af: "Audit Findings", kt: "KPI Targets", tc: "Time Comparison" };
 const f = {
-  month: C(T.cal, "Month Start"), yearMonth: C(T.cal, "Year Month"), year: C(T.cal, "Year"),
+  month: C(T.cal, "Month Start"), yearMonth: C(T.cal, "Year Month"), year: { ...C(T.cal, "Year"), numeric: true },
   line: C(T.line, "Line"), lineCode: C(T.line, "Line Code"), program: C(T.part, "Program"), part: C(T.part, "Part"),
   defect: C(T.defect, "Defect"), defectCat: C(T.defect, "Defect Category"), severity: C(T.defect, "Severity Label"),
   stage: C(T.stage, "Stage"), shift: C(T.shift, "Shift"), tc: C(T.tc, "Time Comparison"),
@@ -259,13 +279,15 @@ const PAGES = [
     visuals: [
       ...header("Executive Quality Overview", SUB),
       ...slicerRow([MONTH, PROGRAM]),
-      ["on-target", { x: W - PAD - 250, y: 58, w: 250, h: 80, ...multiCard([f.onTarget], "Core KPIs on target", "Number of the six core KPIs that meet their target") }],
-      // KPI cards with targets: one HTML Content Secure visual driven by [KPI Cards HTML] (documentation/07)
-      ["kpi-cards-html", { x: PAD, y: TOP, w: W - 2 * PAD, h: 184, ...htmlContent(M(T.kt, "KPI Cards HTML"),
+      // no container title: the card's own label names it (a title plus the label clipped the value)
+      ["on-target", { x: W - PAD - 250, y: 58, w: 250, h: 80, ...multiCard([as(f.onTarget, "Core KPIs on target")], null, "Number of the six core KPIs that meet their target") }],
+      // KPI cards with targets: one HTML Content Secure visual driven by [KPI Cards HTML] (documentation/07).
+      // The tiles render about 133 px high; 144 leaves no empty band under them.
+      ["kpi-cards-html", { x: PAD, y: TOP, w: W - 2 * PAD, h: 144, ...htmlContent(M(T.kt, "KPI Cards HTML"),
         "Six core KPIs: current value against target with status, and an arrow showing the change since the previous month (green towards target, red away from it)") }],
-      ["copq-trend", { x: PAD, y: 334, w: 620, h: 178, ...chart("lineChart", { category: f.month, y: [f.copq], title: "Cost of poor quality per month (€)", alt: "Monthly internal cost of poor quality: scrap plus rework cost", color: COLORS.accent }) }],
-      ["scorecard-trend", { x: PAD, y: 520, w: 620, h: 186, ...chart("clusteredColumnChart", { category: f.month, y: [f.onTarget], title: "Core KPIs on target per month (of 6)", alt: "How many of the six core KPIs were on target in each month", color: COLORS.accent }) }],
-      ["scorecard", { x: PAD + 630, y: 334, w: W - 2 * PAD - 630, h: 372, ...matrix({
+      ["copq-trend", { x: PAD, y: 294, w: 620, h: 198, ...chart("lineChart", { category: f.month, y: [f.copq], title: "Cost of poor quality per month (€)", alt: "Monthly internal cost of poor quality: scrap plus rework cost", color: COLORS.accent }) }],
+      ["scorecard-trend", { x: PAD, y: 500, w: 620, h: 206, ...chart("clusteredColumnChart", { category: f.month, y: [f.onTarget], title: "Core KPIs on target per month (of 6)", alt: "How many of the six core KPIs were on target in each month", color: COLORS.accent }) }],
+      ["scorecard", { x: PAD + 630, y: 294, w: W - 2 * PAD - 630, h: 412, ...matrix({
         rows: [f.line], values: [as(f.fty, "FTY"), as(f.defectRate, "Defect"), as(f.scrapRate, "Scrap"),
                                   as(f.reworkRate, "Rework"), as(f.copqPct, "COPQ"), as(f.overdue8d, "Overdue 8Ds")],
         colorBy: { "FTY %": colour("FTY %"), "Defect Rate %": colour("Defect Rate %"), "Scrap Rate %": colour("Scrap Rate %"),

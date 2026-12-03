@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "KPI Targets.Core KPIs On Target",
-              "nativeQueryRef": "Core KPIs On Target"
+              "nativeQueryRef": "Core KPIs On Target",
+              "displayName": "Core KPIs on target"
             }
           ]
         }
@@ -93,26 +94,6 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "title": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Core KPIs on target'"
                 }
               }
             }
