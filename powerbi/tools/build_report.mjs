@@ -8,8 +8,9 @@
 // and the custom theme; with --pages it rewrites only the named pages (theme, report.json and
 // all other pages untouched). report.json always keeps its settings and custom-visual
 // registrations. Design (blueprint §7, D32):
-// 1280x720 canvas, light-grey page, white cards, dark-grey title band, one accent
-// colour (#0F6E8C) and semantic RAG colours only (green #2E7D32, amber #B26A00, red #C62828).
+// 1280x720 canvas, purple/lilac scheme (user request 2026-12-03): pale-lilac page, white cards with
+// lilac borders, deep-plum title band, purple accent (#6B3FA0) with lilac as the second series colour.
+// Status colours stay semantic RAG (green #2E7D32, amber #B26A00, red #C62828): they carry meaning.
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -21,7 +22,7 @@ const REPORT = resolve(pathArg ?? join(HERE, "..", "Centralised-KPI-Report-Syste
 const DEF = join(REPORT, "definition");
 const W = 1280, H = 720, PAD = 16, GAP = 10;
 const THEME_NAME = "DanubeQuality";
-const COLORS = { band: "#1F2937", accent: "#0F6E8C", muted: "#6B7280", green: "#2E7D32", amber: "#B26A00", red: "#C62828" };
+const COLORS = { band: "#3B1F5C", accent: "#6B3FA0", lilac: "#B39DDB", ink: "#2E1A47", muted: "#7A6E8A", green: "#2E7D32", amber: "#B26A00", red: "#C62828" };
 const SCHEMA = {
   page: "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
   pages: "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
@@ -241,7 +242,7 @@ const header = (title, subtitle) => [
   ["band", { x: 0, y: 0, w: W, h: 52, ...band() }],
   ["title", { x: PAD, y: 6, w: 760, h: 40, ...textbox([textRun(title, 20, "#FFFFFF", "Segoe UI Semibold")]) }],
   ["subtitle", { x: 800, y: 12, w: W - 800 - PAD, h: 30,
-    ...textbox([textRun(subtitle, 11, "#D1D5DB")], "right") }],
+    ...textbox([textRun(subtitle, 11, "#D8CCEF")], "right") }],
 ];
 const slicerRow = (items) => items.map(([col, label, opts], i) =>
   [`slicer-${label}`, { x: PAD + i * 210, y: 58, w: 200, h: 80, ...slicer(col, label, opts) }]);   // dropdown: header 28 + selector 32 + padding 16 <= 80
@@ -396,23 +397,23 @@ function writeTheme() {
   mkdirSync(dir, { recursive: true });
   const theme = {
     name: THEME_NAME,
-    dataColors: [COLORS.accent, "#7C8EA3", "#D9822B", "#5B4E9E", "#3E8E7E", "#A0526B", "#9CA3AF", "#1F2937"],
-    background: "#FFFFFF", foreground: "#1F2937", tableAccent: COLORS.accent,
+    dataColors: [COLORS.accent, COLORS.lilac, "#4A2C73", "#D9822B", "#8E6CC4", "#3E8E7E", "#A99DB8", COLORS.ink],
+    background: "#FFFFFF", foreground: COLORS.ink, tableAccent: COLORS.accent,
     good: COLORS.green, neutral: COLORS.amber, bad: COLORS.red,
     textClasses: {
-      callout: { fontFace: "Segoe UI Semibold", fontSize: 24, color: "#1F2937" },
-      title: { fontFace: "Segoe UI Semibold", fontSize: 12, color: "#1F2937" },
-      header: { fontFace: "Segoe UI Semibold", fontSize: 11, color: "#1F2937" },
-      label: { fontFace: "Segoe UI", fontSize: 10, color: "#374151" },
+      callout: { fontFace: "Segoe UI Semibold", fontSize: 24, color: COLORS.ink },
+      title: { fontFace: "Segoe UI Semibold", fontSize: 12, color: COLORS.ink },
+      header: { fontFace: "Segoe UI Semibold", fontSize: 11, color: COLORS.ink },
+      label: { fontFace: "Segoe UI", fontSize: 10, color: "#4A3B5C" },
     },
     visualStyles: {
       "*": { "*": {
         background: [{ show: true, color: { solid: { color: "#FFFFFF" } }, transparency: 0 }],
-        border: [{ show: true, color: { solid: { color: "#E5E7EB" } }, radius: 6 }],
-        title: [{ show: true, fontColor: { solid: { color: "#1F2937" } }, fontSize: 11 }],
+        border: [{ show: true, color: { solid: { color: "#E4DCF0" } }, radius: 6 }],
+        title: [{ show: true, fontColor: { solid: { color: COLORS.ink } }, fontSize: 11 }],
         visualHeader: [{ show: false }],
       } },
-      page: { "*": { background: [{ color: { solid: { color: "#F3F4F6" } }, transparency: 0 }] } },
+      page: { "*": { background: [{ color: { solid: { color: "#F5F2FA" } }, transparency: 0 }] } },
     },
   };
   // cache-busting file name (theming.md): <ThemeName>-<hash of content>.json

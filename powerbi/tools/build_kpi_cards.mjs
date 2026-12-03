@@ -50,28 +50,28 @@ const TREND = {
 };
 const SUFFIX = " vs prev. month";
 const FONT = "font-family:Segoe UI,Arial,sans-serif;";
-const CAP = "font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#6B7280;";
+const CAP = "font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#7A6E8A;";
 
 // ---- the template: strings are literal HTML, {v:name} is a DAX variable per tile ----
 const v = (name) => ({ v: name });
 const TILE = [
-  "<div style='flex:1 1 172px;min-width:0;box-sizing:border-box;background:#FFFFFF;border:1px solid #E5E7EB;border-top:3px solid ", v("color"),
+  "<div style='flex:1 1 172px;min-width:0;box-sizing:border-box;background:#FFFFFF;border:1px solid #E4DCF0;border-top:3px solid ", v("color"),
   ";border-radius:8px;padding:10px 12px 11px'>",
   "<div style='display:flex;justify-content:space-between;align-items:center;gap:6px'>",
-  "<span style='font-size:12px;font-weight:600;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>", v("label"), "</span>",
+  "<span style='font-size:12px;font-weight:600;color:#4A3B5C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>", v("label"), "</span>",
   "<span style='flex:none;font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;background:", v("tint"), ";color:", v("color"), "'>", v("pill"), "</span></div>",
   "<div style='display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px'>",
   "<div><div style='", CAP, "'>Now</div><div style='font-size:27px;font-weight:700;line-height:1.1;color:", v("color"), "'>", v("valueText"), "</div></div>",
-  "<div style='text-align:right'><div style='", CAP, "'>Target</div><div style='font-size:15px;font-weight:600;line-height:1.5;color:#1F2937'>", v("targetText"), "</div></div></div>",
-  "<div style='position:relative;height:6px;margin:9px 0 9px;background:#EEF0F3;border-radius:3px'>",
+  "<div style='text-align:right'><div style='", CAP, "'>Target</div><div style='font-size:15px;font-weight:600;line-height:1.5;color:#2E1A47'>", v("targetText"), "</div></div></div>",
+  "<div style='position:relative;height:6px;margin:9px 0 9px;background:#EEE8F6;border-radius:3px'>",
   "<div style='width:", v("fill"), "%;height:6px;border-radius:3px;background:", v("color"), "'></div>",
-  "<div style='position:absolute;top:-4px;left:", v("tick"), "%;width:2px;height:14px;background:#111827'></div></div>",
-  "<div style='display:flex;align-items:center;gap:6px;font-size:11px;color:#6B7280'>", v("changeHtml"), "</div></div>",
+  "<div style='position:absolute;top:-4px;left:", v("tick"), "%;width:2px;height:14px;background:#2E1A47'></div></div>",
+  "<div style='display:flex;align-items:center;gap:6px;font-size:11px;color:#7A6E8A'>", v("changeHtml"), "</div></div>",
 ];
 const CHANGE_PILL = ["<span style='font-weight:700;padding:2px 8px;border-radius:999px;background:", v("ttint"), ";color:", v("tcolor"), "'>", v("delta"), "</span><span>", v("suffix"), "</span>"];
 const CHANGE_NONE = "<span>No previous month to compare</span>";
 const WRAP_OPEN = `<div style='display:flex;flex-wrap:wrap;gap:10px;${FONT}'>`;
-const EMPTY = `<div style='${FONT}padding:26px 12px;text-align:center;font-size:13px;color:#6B7280;background:#FFFFFF;border:1px dashed #D1D5DB;border-radius:8px'>No data for the selected period and filters</div>`;
+const EMPTY = `<div style='${FONT}padding:26px 12px;text-align:center;font-size:13px;color:#7A6E8A;background:#FFFFFF;border:1px dashed #D3C6E6;border-radius:8px'>No data for the selected period and filters</div>`;
 
 // ---- DAX rendering ----
 const flat = (parts) => parts.flat(Infinity);
@@ -147,18 +147,18 @@ ORDER BY [Order]
 function writePreview(resultsFile) {
   const rows = JSON.parse(readFileSync(resultsFile, "utf8").replace(/^﻿/, ""));
   const get = (r, k) => r[`[${k}]`] ?? r[k];
-  const sections = rows.map((r) => `<h2 style="font-size:13px;font-weight:600;margin:20px 0 8px;color:#374151">${get(r, "Case")}</h2>
+  const sections = rows.map((r) => `<h2 style="font-size:13px;font-weight:600;margin:20px 0 8px;color:#4A3B5C">${get(r, "Case")}</h2>
 <div style="max-width:1248px">${get(r, "Html")}</div>`).join("\n");
   const narrow = get(rows[0], "Html");
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KPI cards preview</title></head>
-<body style="margin:0;padding:24px;background:#F3F4F6;font-family:Segoe UI,Arial,sans-serif;color:#1F2937">
+<body style="margin:0;padding:24px;background:#F5F2FA;font-family:Segoe UI,Arial,sans-serif;color:#2E1A47">
 <h1 style="font-size:18px;margin:0 0 4px">KPI cards with targets · HTML Content preview</h1>
 <p style="font-size:12px;color:#6B7280;margin:0 0 4px;max-width:920px">Every block below is the exact HTML returned by the DAX measure <b>KPI Cards HTML</b> for that filter context, evaluated against the DEV model (no hand-typed values). Bar = value on the KPI's scale, black tick = target. The arrow points the way the value moved since the previous month: green = towards or past the target, red = away from it.</p>
 <p style="font-size:11px;color:#9CA3AF;margin:0">Generated ${new Date().toISOString().slice(0, 10)} by powerbi/tools/build_kpi_cards.mjs from ${rows.length} test contexts.</p>
 ${sections}
-<h2 style="font-size:13px;font-weight:600;margin:20px 0 8px;color:#374151">Responsive check · same HTML in a 620 px container (tiles wrap to 3 + 3)</h2>
+<h2 style="font-size:13px;font-weight:600;margin:20px 0 8px;color:#4A3B5C">Responsive check · same HTML in a 620 px container (tiles wrap to 3 + 3)</h2>
 <div style="max-width:620px">${narrow}</div>
 </body></html>
 `;
