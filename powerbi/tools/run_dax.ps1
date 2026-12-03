@@ -13,7 +13,8 @@ $ErrorActionPreference = 'Stop'
 $desktop = Get-Process PBIDesktop -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $desktop) { throw 'Power BI Desktop is not running.' }
 $dll = Join-Path (Split-Path $desktop.Path) 'Microsoft.PowerBI.AdomdClient.dll'
-Add-Type -Path $dll
+# Newer Desktop builds ship the DLL with optional dependencies missing; the ADOMD types still load.
+try { Add-Type -Path $dll } catch [System.Reflection.ReflectionTypeLoadException] { }
 $conn = New-Object Microsoft.AnalysisServices.AdomdClient.AdomdConnection("Data Source=localhost:$Port")
 $conn.Open()
 try {
